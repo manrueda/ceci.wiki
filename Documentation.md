@@ -1,4 +1,4 @@
-# Welcome to ceci 💅 
+# Say hi to ceci 💅 
 
 **ceci** provides 4 layers to use in your Chrome Extension and allow to execute code in the page's context of different targets.
 
@@ -18,7 +18,7 @@ import ceci from 'ceci/page-agent'
 ceci()
 ```
 
-Normally there is not need to have extra code in this script because **ceci** will take care of everything. But, this script will be executed in the context of the page, you can add helper code here and reuse it in you injected code.
+> Normally there is not need to have extra code in this script because **ceci** will take care of everything. But, this script will be executed in the context of the page, you can add helper code here and reuse it in you injected code.
 
 ***
 
@@ -98,7 +98,95 @@ import {run, reactive} from 'ceci/page-executer'
 **ceci** will only work with tabs which has permission. Do not execute `run` or `reactive` if you don't have permission to the domain of the tab.
 
 ## API
+All the modules only expose two functions to run code.
 
 ### run
+This will run a sync or async function into the page.
 
+#### Syntax
+```js
+run(function)
+run(function, parameters)
+run(function, parameters, tabId)
+```
+
+#### Parameters
+* **function:** Function to be executed in the page context
+* **parameters:** Array of parameters to use to call the function (using apply)
+* **tabId:** Tab's id to find the tab where run the code. Only available when is called from **page-executer** or **event-page**
+
+#### Return value
+
+`Promise` that will resolve with the value that the `function` returns, will catch any error thrown by the `function`. If the function returns a `Promise` the promises are chained.
+
+#### Example
+
+```js
+import { run } from 'ceci/page-executer'
+let username = 'manrueda'
+let execution = run(username => {
+  // The parameters will respect the array order
+  return fetch(`/api/user/${id}`)
+    .then(r => r.json())
+}, [username])
+
+execution.then(user => {
+  console.log(user)
+}).catch(error => {
+  console.warn(error)
+})
+```
 ### reactive
+This allow to run code in the page and subscribe the extensions to events that the function can emit. This is to avoid polling the page to detect changes. 
+
+#### Syntax
+```js
+reactive(function)
+reactive(function, parameters)
+reactive(function, parameters, tabId)
+```
+
+#### Parameters
+* **function:** Function to be executed in the page context
+* **parameters:** Array of parameters to use to call the function (using apply)
+* **tabId:** Tab's id to find the tab where run the code. Only available when is called from **page-executer** or **event-page**
+
+#### Return value
+
+`Subscriber` instance (see below) that can be used to subscribe to event emitted by the code.
+
+#### Example
+
+```js
+import { reactive } from 'ceci/page-executer'
+let username = 'manrueda'
+
+let subscriber = reactive((emit, username) => {
+  // The parameters will respect the array order, but always the first one will be the emit
+  // Every 150ms this code will emit an event with the username using the emit function
+  const interval = setInterval(function () {
+    emit({username})
+  }, 150)
+
+  // The returned value must be a function that will be called when the Subscriber instance in the extension is disposed
+  return () => {
+    clearInterval(interval)
+  }
+}, [username])
+
+// The subscribe method will register listeners for errors and events
+subscriber.subscribe(event => {
+  console.log(event)
+}, error => {
+  console.warn(error)
+  subscriber.dispose()
+})
+```
+
+### Subscriber
+
+#### Methods
+
+* **subscribe([eventListener, [errorListener]]):** This function attach zero, one or both type of listeners to the subscribers. Those listener will be called if an event or error is registered in the `Subscriber`.
+* **dispose():** Will trigger the dispose of this instance and the code in the page related with this.
+* **emit([error, [event]]):** This method can be called to trigger events or errors in the `Subscriber`. Normally only used internally.
