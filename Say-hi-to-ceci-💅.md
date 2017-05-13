@@ -1,5 +1,21 @@
 **ceci** provides 4 layers to use in your Chrome Extension and allow to execute code in the page's context of different targets.
 
+### Modules
+**ceci** is dividen in modules to allow to inject only the necessary code in each layer.
+
+* content-script
+* devtools
+* event-page
+* page-agent
+* page-executor
+* subscriber
+
+#### Example
+```js
+import ceci from 'ceci/content-script' // Best option, will only inject the necessary code
+import { contentScript as ceci } from 'ceci' // Also works, but the final bundle will be bigger
+```
+
 # Minimal setup
 
 This is the minimal setup necessary to work with **ceci**.
@@ -184,3 +200,4 @@ subscriber.subscribe(event => {
 * **subscribe([eventListener, [errorListener]]):** This function attach zero, one or both type of listeners to the subscribers. Those listener will be called if an event or error is emitted in the `Subscriber`.
 * **dispose():** Will trigger the dispose of this instance and the code in the page related with it.
 * **emit([error, [event]]):** This method can be called to emit events or errors in the `Subscriber`. Normally only used internally.
+
