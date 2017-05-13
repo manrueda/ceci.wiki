@@ -70,3 +70,35 @@ const { run, reactive } = ceci(contentScriptUrl)
 */
 
 ```
+
+## Extra layers
+This two types of layers are really useful but there is no need to have it to work with **ceci**.
+
+### devtools layer
+The **devtools  layer** allow to run code in the inspected code very easily, like this:
+
+```js
+import ceci from 'ceci/devtools'
+// run and reactive are two ways to inject code into the pages (see the doc below)
+const {run, reactive} = ceci()
+```
+
+### Page Executer module
+This module can be used in any layer, contains the `run` and `reactive` to be used from anywhere. This module doesn't run all the bootstrap code that the other layers runs. So this is useful when you have multiple **content scripts**, **event pages** or even **browser actions**.
+
+```js
+// run and reactive are two ways to inject code into the pages (see the doc below)
+import {run, reactive} from 'ceci/page-executer'
+```
+
+## Permissions
+
+**ceci** needs `tabs` and `activeTab` extensions permissions to work, also the **Page Agent** must be accesible from the web using `web_accessible_resources`.
+
+**ceci** will only work with tabs which has permission. Do not execute `run` or `reactive` if you don't have permission to the domain of the tab.
+
+## API
+
+### run
+
+### reactive
