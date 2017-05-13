@@ -83,12 +83,12 @@ import ceci from 'ceci/devtools'
 const {run, reactive} = ceci()
 ```
 
-### Page Executer module
+### Page Executor module
 This module can be used in any layer, contains the `run` and `reactive` to be used from anywhere. This module doesn't run all the bootstrap code that the other layers runs. So this is useful when you have multiple **content scripts**, **event pages** or even **browser actions**.
 
 ```js
 // run and reactive are two ways to inject code into the pages (see the doc below)
-import {run, reactive} from 'ceci/page-executer'
+import {run, reactive} from 'ceci/page-executor'
 ```
 
 ## Permissions
@@ -113,7 +113,7 @@ run(function, parameters, tabId)
 #### Parameters
 * **function:** Function to be executed in the page context
 * **parameters:** Array of parameters to use to call the function (using apply)
-* **tabId:** Tab's id to find the tab where run the code. Only available when is called from **page-executer** or **event-page**
+* **tabId:** Tab's id to find the tab where run the code. Only available when is called from **page-executor** or **event-page**
 
 #### Return value
 
@@ -122,7 +122,7 @@ run(function, parameters, tabId)
 #### Example
 
 ```js
-import { run } from 'ceci/page-executer'
+import { run } from 'ceci/page-executor'
 let username = 'manrueda'
 let execution = run(username => {
   // The parameters will respect the array order
@@ -137,7 +137,7 @@ execution.then(user => {
 })
 ```
 ### reactive
-This allow to run code in the page and subscribe the extensions to events that the function can emit. This is to avoid polling the page to detect changes. 
+This allow to run code in the page and subscribe the extension to events that the function can emit. This is to avoid polling the page to detect changes. 
 
 #### Syntax
 ```js
@@ -149,7 +149,7 @@ reactive(function, parameters, tabId)
 #### Parameters
 * **function:** Function to be executed in the page context
 * **parameters:** Array of parameters to use to call the function (using apply)
-* **tabId:** Tab's id to find the tab where run the code. Only available when is called from **page-executer** or **event-page**
+* **tabId:** Tab's id to find the tab where run the code. Only available when is called from **page-executor** or **event-page**
 
 #### Return value
 
@@ -158,7 +158,7 @@ reactive(function, parameters, tabId)
 #### Example
 
 ```js
-import { reactive } from 'ceci/page-executer'
+import { reactive } from 'ceci/page-executor'
 let username = 'manrueda'
 
 let subscriber = reactive((emit, username) => {
@@ -187,6 +187,6 @@ subscriber.subscribe(event => {
 
 #### Methods
 
-* **subscribe([eventListener, [errorListener]]):** This function attach zero, one or both type of listeners to the subscribers. Those listener will be called if an event or error is registered in the `Subscriber`.
-* **dispose():** Will trigger the dispose of this instance and the code in the page related with this.
-* **emit([error, [event]]):** This method can be called to trigger events or errors in the `Subscriber`. Normally only used internally.
+* **subscribe([eventListener, [errorListener]]):** This function attach zero, one or both type of listeners to the subscribers. Those listener will be called if an event or error is emitted in the `Subscriber`.
+* **dispose():** Will trigger the dispose of this instance and the code in the page related with it.
+* **emit([error, [event]]):** This method can be called to emit events or errors in the `Subscriber`. Normally only used internally.
